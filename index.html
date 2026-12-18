@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-page="home" data-root="./">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive with AI Coach</title>
+<meta name="description" content="UK driving simulation. Practise driving and pass your practical driving test, even from home, with a grumpy 3D AI coach.">
+<meta name="claude:search" content="Drive with AI Coach: a playable 3D UK driving simulator for learner drivers. Drive on the left through a T-junction and a roundabout while a customisable, grumpy 3D AI coach with talking face animation nags, guides and marks faults like a DVSA examiner. Tabs for Drive, Learning journey line map, Settings (day, dusk, night, rain, fog, snow, light and dark mode, coach look) and About, with a petrol vs electric cockpit tour, in English, Vietnamese, French and German.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23e9b824'/%3E%3Ctext x='20' y='27' text-anchor='middle' font-family='Arial' font-weight='900' font-size='18' fill='%23151412'%3EAI%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#e9b824;--acc2:#d6a514;--acc-tx:#14130f;--red:#d7263d;--hdr:#0d0d0f;
+ --bg:#121214;--pn:rgba(20,20,23,.88);--card:rgba(24,24,27,.95);--raise:rgba(255,255,255,.07);--raise2:rgba(255,255,255,.13);
+ --tx:#f1eee6;--mut:#aaa69b;--ink:#e9b824;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.2);--bad:#ff6b5e;--good:#52d18e;
+ --avbg:radial-gradient(circle at 50% 28%,#4b432f 0%,#25221b 70%);color-scheme:dark;
+ --hdr:rgba(14,14,16,.88);--hdrTx:#f4f1e8;--tabbg:rgba(255,255,255,.08);--tabtx:#e9e5da;--glass:rgba(24,24,28,.58);--glass2:rgba(24,24,28,.42);--gborder:rgba(255,255,255,.12);--ghi:rgba(255,255,255,.07);
+ --bgrad:linear-gradient(125deg,#111113,#1f1a0e,#121419,#24190a,#111113);--page:#121214;--page2:#19191c}
+[data-theme=light]{--bg:#efebe0;--pn:rgba(252,250,244,.92);--card:rgba(253,251,246,.97);--raise:rgba(25,22,12,.06);--raise2:rgba(25,22,12,.11);
+ --tx:#1b1a15;--mut:#5d594d;--ink:#7d5b00;--line:rgba(25,22,12,.1);--line2:rgba(25,22,12,.22);--bad:#c43a2f;--good:#1d8a52;
+ --avbg:radial-gradient(circle at 50% 28%,#fff5d2 0%,#ead9a2 75%);color-scheme:light;
+ --hdr:rgba(251,248,240,.78);--hdrTx:#1b1a15;--tabbg:rgba(25,22,12,.06);--tabtx:#3b382e;--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.42);--gborder:rgba(255,255,255,.75);--ghi:rgba(255,255,255,.6);
+ --bgrad:linear-gradient(125deg,#f3eee1,#fbefc8,#eceff4,#f6e3ae,#f3eee1);--page:#f6f3ec;--page2:#fbf9f4}
+@keyframes gshift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:var(--bg);color:var(--tx);font:16px/1.5 'Be Vietnam Pro',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pn{background:var(--glass);color:var(--tx);border-radius:12px;backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);border:1px solid var(--gborder)}
+[hidden]{display:none!important}
+.av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:var(--avbg);border:2px solid var(--acc);position:relative}
+.av canvas{display:block;width:100%;height:100%}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:19px;color:var(--hdrTx);white-space:nowrap;text-decoration:none;min-height:44px}
+.logo svg{width:38px;height:38px;flex:none}
+.logo .lt{display:flex;flex-direction:column;line-height:1.1}.logo .tg{font-size:11.5px;font-weight:600;color:var(--hdrTx);opacity:.68;letter-spacing:.01em;margin-top:2px}
+#top{position:fixed;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:var(--hdr);z-index:5;backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);border-bottom:1px solid var(--gborder)}
+#top::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:linear-gradient(90deg,#e9b824,#f28c28,#ffd75e,#e9b824);background-size:300% 100%;animation:gshift 10s ease infinite}
+#tabs{display:flex;gap:3px;background:var(--tabbg);padding:4px;border-radius:12px}
+.hr{display:flex;align-items:center;gap:8px}
+#langSel{height:44px;border-radius:10px;border:1px solid var(--gborder);background:var(--tabbg);color:var(--tabtx);font:inherit;font-weight:800;font-size:14px;padding:0 30px 0 10px;cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%23999%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:11px 8px}
+#langSel option{color:#111;background:#fff}
+.gear{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--tabbg);color:var(--tabtx);flex:none}
+.gear svg{width:24px;height:24px;transition:transform .4s}
+.gear:hover svg{transform:rotate(60deg)}
+.gear[aria-selected=true]{background:var(--acc);color:var(--acc-tx)}
+#tabs button{min-height:44px;padding:0 14px;border-radius:9px;font-weight:800;font-size:15px;color:var(--tabtx)}
+#tabs button[aria-selected=true]{background:var(--acc);color:var(--acc-tx)}
+@media (max-width:760px){.logo .lt{display:none}}
+@media (max-width:440px){.hr{gap:4px}#langSel{padding:0 24px 0 6px;background-position:right 7px center;font-size:13px}#tabs button{padding:0 8px;font-size:13px}#top{padding:0 8px}.logo svg{width:32px;height:32px}}
+#panes{position:fixed;inset:64px 0 0 0;overflow:auto;padding:20px 16px 40px}
+#panes.solid{background:var(--bgrad);background-size:400% 400%;animation:gshift 26s ease infinite}
+#panes.solid::before{content:"";position:fixed;inset:64px 0 0 0;pointer-events:none;background:radial-gradient(40vmax 30vmax at 12% 18%,rgba(233,184,36,.16),transparent 70%),radial-gradient(36vmax 28vmax at 88% 78%,rgba(242,140,40,.12),transparent 70%);z-index:0}
+#panes>section{position:relative;z-index:1}
+.card{background:var(--glass);border-radius:20px;padding:22px;border:1px solid var(--gborder);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 1px 0 var(--ghi)}
+#p-drive .card{max-width:540px;background:var(--homecard);border:1px solid var(--gborder);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 var(--ghi)}
+:root{--homecard:rgba(18,18,21,.8);--homemut:#cfcabd}
+[data-theme=light]{--homecard:rgba(253,251,246,.86);--homemut:#4a463d}
+#p-drive .card .lead,#p-drive .card .modes span,#p-drive .card .keys,#p-drive .card .note{color:var(--homemut)}
+.hello{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.hello .av{width:104px;height:104px;border-width:3px}
+.say{position:relative;background:var(--raise2);padding:10px 14px;border-radius:14px;font-weight:600;font-size:16px;line-height:1.35;margin:0}
+.say::before{content:"";position:absolute;left:-8px;top:18px;border:8px solid transparent;border-left:0;border-right-color:var(--raise2)}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:14px 0 6px;font-weight:900}
+h1 em{font-style:normal;color:var(--ink)}
+.lead{margin:0 0 4px;font-size:17px;color:var(--mut);font-weight:600}
+h2{font-size:22px;margin:0 0 12px;font-weight:800}
+.lab{font-size:13px;font-weight:800;color:var(--ink);margin:16px 0 8px;letter-spacing:.02em}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{padding:10px 14px;border-radius:10px;background:var(--raise);font-weight:700;min-height:44px;border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.modes{grid-template-columns:minmax(0,1fr)}}
+.modes button{text-align:left;padding:12px;border-radius:12px;background:var(--raise);border:2px solid transparent;min-height:44px}
+.modes button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.modes b{display:block;font-size:16px}.modes span{font-size:13px;color:var(--mut);line-height:1.35;display:block;margin-top:4px}
+.go{margin-top:18px;width:100%;height:56px;border-radius:12px;background:linear-gradient(120deg,#f5cb45,#e9b824,#f2a11f,#f5cb45);background-size:300% 100%;animation:gshift 9s ease infinite;color:var(--acc-tx);font-size:20px;font-weight:900;box-shadow:0 6px 20px rgba(233,184,36,.25)}
+.go:hover{filter:brightness(1.05)}
+.ghost{margin-top:10px;width:100%;height:46px;border-radius:12px;background:var(--raise);font-weight:800;border:1px solid var(--line)}
+.keys{font-size:14px;color:var(--mut);margin:14px 0 0}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.fb{display:inline-flex;align-items:center;min-height:44px;font-weight:800;margin-top:4px}
+.jgrid{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.jgrid{grid-template-columns:minmax(0,1fr)}}
+.jsum{position:sticky;top:0}
+@media (max-width:860px){.jsum{position:static}}
+.pbar{height:12px;border-radius:6px;background:var(--raise2);overflow:hidden;margin:6px 0 8px}
+.pbar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.pct{margin:0;font-size:15px;color:var(--mut)}.pct b{color:var(--tx);font-size:22px;margin-right:6px}
+.next{margin-top:16px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.next small{display:block;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.04em;text-transform:uppercase}
+.next b{display:block;font-size:18px;margin:2px 0 0}
+.next .go{height:48px;font-size:17px;margin-top:12px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:13px;color:var(--mut)}
+.legend span{display:flex;align-items:center;gap:6px}
+.dotS{width:12px;height:12px;border-radius:50%;border:2px solid var(--line2);flex:none;display:inline-block}
+.dotS.d{background:var(--acc);border-color:var(--acc)}.dotS.a{border-color:var(--acc)}
+.line{list-style:none;margin:0;padding:0}
+.st{position:relative;padding:0 0 22px 58px}
+.st::before{content:"";position:absolute;left:19px;top:44px;bottom:2px;width:4px;border-radius:2px;background:var(--line2)}
+.st:last-child{padding-bottom:0}.st:last-child::before{display:none}
+.st.full::before{background:var(--acc)}
+.node{position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--raise);color:var(--mut);border:3px solid var(--line2)}
+.st.full .node{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.st.part .node,.st.cur .node{border-color:var(--acc);color:var(--tx)}
+.st.cur .node{box-shadow:0 0 0 6px color-mix(in srgb,var(--acc) 22%,transparent)}
+.st h3{margin:0;font-size:18px;display:flex;justify-content:space-between;align-items:center;min-height:42px;gap:8px}
+.cnt{font-size:13px;color:var(--mut);font-weight:700;white-space:nowrap}
+.stops{list-style:none;margin:2px 0 0;padding:0}
+.stop{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.stop:last-child{border-bottom:0}
+.stop span{flex:1}
+.stop.s span{color:var(--mut)}
+.chip{font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;white-space:nowrap;color:var(--mut);border:1px solid var(--line2);flex:none!important}
+.stop button{min-height:38px;padding:0 14px;border-radius:20px;font-size:13px;font-weight:800;background:var(--acc);color:var(--acc-tx);white-space:nowrap}
+.stop.d button{background:var(--raise2);color:var(--tx)}
+.sgrid{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.sgrid{grid-template-columns:minmax(0,1fr)}}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sw button[aria-pressed=true]{border-color:var(--tx);box-shadow:0 0 0 2px var(--acc)}
+.look{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:640px){.look{grid-template-columns:minmax(0,1fr)}}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:0}
+.stage .av{width:220px;height:220px;border-width:4px}
+.stage .say{width:100%;text-align:center;min-height:62px}
+.stage .say::before{left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--raise2)}
+.stage .ghost{margin-top:0}
+input[type=text]{width:100%;max-width:260px;height:44px;border-radius:10px;border:1px solid var(--line2);padding:0 12px;font:inherit;font-size:16px;background:var(--raise);color:var(--tx)}
+input[type=range]{width:100%;max-width:260px;accent-color:var(--acc);height:44px}
+.awrap{max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.awrap p{margin:0 0 12px;font-size:16px;line-height:1.6}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.apps{grid-template-columns:minmax(0,1fr)}}
+.app{background:var(--raise);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.app.me{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.app header{display:flex;align-items:center;gap:14px}
+.ico{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;font-size:28px;flex:none;overflow:hidden}
+.ico svg{width:52px;height:52px}
+.app h3{margin:0;font-size:18px}
+.app p{margin:0!important;color:var(--mut);font-size:15px!important}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;font-weight:800;font-size:15px;text-decoration:none;background:var(--raise2);color:var(--tx);border:1px solid var(--line)}
+.btn.pr{background:var(--acc);color:var(--acc-tx);border-color:var(--acc)}
+.btn.off{color:var(--mut);cursor:default}
+.made{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.made{grid-template-columns:minmax(0,1fr)}}
+.person{display:flex;gap:14px;align-items:center;text-decoration:none;color:var(--tx);padding:14px;border-radius:16px;background:var(--raise);border:1px solid var(--line);min-height:44px}
+.person:hover{border-color:var(--acc)}
+.person b{font-size:17px}.person small{display:block;color:var(--mut);font-size:14px;line-height:1.4}
+.ini{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none}
+#spd{position:fixed;left:12px;top:12px;padding:10px 12px;width:176px}
+#spd .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#mph{font-size:44px;font-weight:900;line-height:1}
+#spd small{font-size:13px;color:var(--mut);margin-left:4px}
+.lim{width:46px;height:46px;border-radius:50%;background:#fff;border:6px solid var(--red);color:#111;font-weight:900;display:grid;place-items:center;font-size:18px;flex:none}
+.ctl2{margin-top:8px}
+.ind{width:48px;height:44px;border-radius:10px;background:var(--raise2);font-size:20px;color:var(--mut)}
+.ind.on{color:#ffb020}.ind.on.bl{background:#ffb020;color:#111}
+.mbtn{flex:1;height:44px;border-radius:10px;background:var(--raise2);font-weight:800;font-size:14px}
+.fc{display:flex;gap:10px;margin-top:8px;font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.mi{background:var(--acc)}.se{background:var(--bad)}
+#mm{position:fixed;left:12px;top:206px;width:176px;height:176px;border-radius:12px;border:3px solid var(--hdr)}
+#mirwrap{position:fixed;left:50%;top:10px;transform:translateX(-50%);width:min(42vw,340px);aspect-ratio:3.6;border-radius:40px;overflow:hidden;border:5px solid #15171a;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:border-color .2s}
+#mirwrap.chk{border-color:var(--acc)}
+#mir{width:100%;height:100%;display:block;transform:scaleX(-1)}
+#dir{position:fixed;left:50%;transform:translateX(-50%);top:calc(10px + min(42vw,340px)/3.6 + 12px);padding:6px 14px;font-weight:800;font-size:15px;text-align:center;max-width:90vw}
+#dir:empty{display:none}
+#tb{position:fixed;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+#tb button{min-width:84px;height:44px;padding:0 12px;border-radius:10px;font-weight:700;font-size:14px}
+#tb button[aria-pressed=false]{opacity:.55}
+#bub{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:min(680px,calc(100vw - 24px));display:flex;gap:14px;align-items:center;padding:10px 16px 10px 10px;transition:opacity .4s;border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+#bub.dim{opacity:.6}
+#bub .av{width:76px;height:76px}
+#bub small{font-size:13px;color:var(--ink);font-weight:800}
+#bt{margin:0;font-size:17px;line-height:1.35;font-weight:600}
+#touch{display:none}
+@media (pointer:coarse){
+ #touch{display:flex;position:fixed;left:0;right:0;bottom:10px;justify-content:space-between;padding:0 10px;pointer-events:none}
+ #touch div{display:flex;gap:10px;pointer-events:auto}
+ #touch button{width:70px;height:70px;border-radius:16px;background:var(--pn);color:var(--tx);font-weight:800;font-size:15px;touch-action:none}
+ #touch button.act{background:var(--acc);color:var(--acc-tx)}
+ #bub{bottom:92px}
+ #mm{width:120px;height:120px}
+}
+@media (max-width:600px){
+ #spd{width:150px;padding:8px}#mph{font-size:34px}.lim{width:38px;height:38px;font-size:15px;border-width:5px}
+ #mm{top:190px;width:110px;height:110px}
+ #tb button{min-width:64px;font-size:13px}
+ #mirwrap{width:min(38vw,340px)}
+ #bt{font-size:15px}#bub .av{width:58px;height:58px}
+}
+.ov{position:fixed;inset:0;overflow:auto;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:24px 16px;z-index:8}
+.res{max-width:720px;margin:0 auto}
+.big{font-size:clamp(40px,8vw,64px);font-weight:900;line-height:1}
+.big.p{color:var(--good)}.big.f{color:var(--bad)}
+.sum{display:flex;gap:24px;margin:16px 0;flex-wrap:wrap}
+.sum div{font-size:15px}.sum b{display:block;font-size:34px;font-weight:900}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--ink)}
+.btns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.btns button{flex:1;min-width:120px;height:52px;border-radius:12px;font-weight:800;background:var(--raise2)}
+.btns button.pr{background:var(--acc);color:var(--acc-tx)}
+.rhead{display:flex;gap:14px;align-items:center;margin:14px 0 4px}
+.rhead .av{width:72px;height:72px}
+#pause .card,#intro .card{max-width:440px;margin:12vh auto 0}
+#intro .card{text-align:center}
+#intro .av{width:140px;height:140px;margin:0 auto 12px;border-width:3px}
+#intro h2{font-size:26px}
+#intro p{font-size:17px;margin:0}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:16px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line2)}
+.dots i.on{background:var(--acc)}
+#tour{position:fixed;left:12px;top:12px;bottom:12px;width:min(380px,calc(100vw - 24px));overflow:auto;padding:18px;z-index:6}
+@media (max-width:700px){#tour{top:auto;height:52vh}}
+#tour h2{font-size:20px;margin:6px 0 6px}
+.hs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hs button{text-align:left;padding:10px 12px;border-radius:10px;background:var(--raise);font-weight:700;min-height:44px}
+.hs button[aria-pressed=true]{background:var(--acc);color:var(--acc-tx)}
+#hsd{margin-top:12px;padding:12px;border-radius:10px;background:var(--raise);font-size:15px}
+#hsd:empty{display:none}
+#hsd b{display:block;margin-bottom:4px}
+.back{min-height:44px;padding:0 14px;border-radius:10px;background:var(--raise2);font-weight:800}
+.follow{margin-top:18px}
+.follow .links{margin-top:8px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding:16px 4px 4px;color:var(--mut);font-size:14px}
+.foot a{color:var(--tx);font-weight:800;text-decoration:none}
+.foot a:hover{color:var(--ink)}
+.foot nav{display:flex;gap:14px;flex-wrap:wrap}
+.minilinks{display:flex;gap:14px;margin-top:6px;font-size:14px}
+.minilinks a{font-weight:800;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pv{max-width:800px;margin:0 auto}
+.pv p{margin:0 0 14px;line-height:1.65}
+.awrap{gap:36px!important;padding-bottom:24px}
+.awrap>.card{padding:34px}
+@media (max-width:600px){.awrap>.card{padding:22px}.awrap{gap:24px!important}}
+#panes.solid.flat{background:var(--page);animation:none}#panes.solid.flat::before{display:none}
+#panes.solid .card{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 30px rgba(0,0,0,.16);border-color:var(--line)}
+.hero{position:relative;display:flex;align-items:center;gap:24px;flex-wrap:wrap;padding:30px 34px;border-radius:26px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,transparent),var(--glass2) 55%,color-mix(in srgb,#f28c28 16%,transparent));border:1px solid var(--gborder);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);box-shadow:0 14px 44px rgba(0,0,0,.2),inset 0 1px 0 var(--ghi)}
+.hero .htxt{flex:1 1 260px}
+#panes.solid .hero{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 20%,var(--page)) 0%,var(--page2) 60%,color-mix(in srgb,#f28c28 14%,var(--page)) 100%);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.18)}
+.ahero{padding:36px 38px;gap:30px}
+.ahero h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px}
+.coachline{display:flex;align-items:center;gap:14px}
+.coachline .av{width:92px;height:92px;border-width:3px;animation:float 4s ease-in-out infinite}
+.coachline .say{margin:0;max-width:340px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.chips span{font-size:13px;padding:6px 12px;border-radius:20px;background:var(--raise);border:1px solid var(--line)}
+.chips b{font-weight:700}
+.hcta{width:auto;padding:0 28px;margin:0}
+.bigcoach{flex:1 1 280px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.bigcoach .av{width:min(260px,60vw);height:min(260px,60vw);border-width:5px;box-shadow:0 18px 40px rgba(0,0,0,.25),0 0 0 10px color-mix(in srgb,var(--acc) 18%,transparent);animation:float 4s ease-in-out infinite}
+.bigcoach .say{margin:0;max-width:320px;text-align:center}
+.bigcoach .say::before{left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:var(--raise2)}
+.ahero .scene{max-width:480px;border-radius:18px;background:linear-gradient(#bfe0f5,#e9f4fb 70%);box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme=dark] .ahero .scene{background:linear-gradient(#22324a,#3a4c63 70%)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(0,0,0,.12);transition:transform .2s}
+.step:hover{transform:translateY(-4px)}
+.step h3{margin:12px 0 6px;font-size:18px}.step p{margin:0;color:var(--mut);line-height:1.55}
+.step .num{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:900;background:var(--acc);color:var(--acc-tx)}
+#panes>section:not([hidden]) .step{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.how .step:nth-child(2){animation-delay:.08s!important}.how .step:nth-child(3){animation-delay:.16s!important}
+@media (max-width:600px){.ahero{padding:24px}.coachline .av{width:72px;height:72px}}
+.hero h1{margin:0 0 8px}
+.hero .scene{flex:1 1 300px;max-width:440px;width:100%;height:auto}
+.hero.small{padding:24px 30px}.hero.small h1{font-size:clamp(26px,4vw,34px)}
+.shield{width:76px;height:86px;flex:none;animation:float 4s ease-in-out infinite}
+.tick{stroke-dasharray:60;stroke-dashoffset:60;animation:draw 1.2s .4s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes float{50%{transform:translateY(-6px)}}
+.dash{animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-40}}
+.bob{animation:bob .6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-1.5px)}}
+.wh circle:last-of-type,.wh rect{transform-box:fill-box}
+.wh{animation:none}
+.cloud{animation:drift 18s linear infinite}.c2{animation-duration:26s}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(40px)}}
+.bubble{transform-origin:200px 140px;animation:pop 2.6s ease-in-out infinite}
+@keyframes pop{0%,100%{opacity:0;transform:translate(196px,96px) scale(.85)}15%,70%{opacity:1;transform:translate(196px,92px) scale(1)}}
+.bubble circle{animation:blinkd 1.2s infinite}.bubble circle:nth-child(3){animation-delay:.2s}.bubble circle:nth-child(4){animation-delay:.4s}
+@keyframes blinkd{50%{opacity:.3}}
+.tree{animation:sway 5s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes sway{50%{transform:translate(330px,118px) rotate(2deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#panes>section:not([hidden]) .card,#panes>section:not([hidden]) .hero,#panes>section:not([hidden]) .app{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+#panes>section:not([hidden]) .awrap>:nth-child(2),#panes>section:not([hidden]) .sgrid>:nth-child(2),#panes>section:not([hidden]) .jgrid>:nth-child(2){animation-delay:.08s}
+#panes>section:not([hidden]) .awrap>:nth-child(3),#panes>section:not([hidden]) .sgrid>:nth-child(3){animation-delay:.16s}
+#panes>section:not([hidden]) .awrap>:nth-child(4){animation-delay:.24s}
+.app{transition:transform .25s,box-shadow .25s}.app:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn,.person{transition:transform .2s,border-color .2s}.btn:hover{transform:translateY(-2px)}
+.st.cur .node{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 11px color-mix(in srgb,var(--acc) 10%,transparent)}}
+.pwrap{position:relative;margin:28px 0 8px}
+.pwrap .pbar{margin:0}
+.pcar{position:absolute;top:-24px;width:44px;height:26px;transform:translateX(-50%);transition:left .8s;animation:bob .5s ease-in-out infinite alternate}
+.pflag{position:absolute;right:-2px;top:-22px;font-size:18px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<header id="top">
+  <a class="logo" id="logo" href="./" aria-label="Drive with AI Coach home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e9b824"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#151412" stroke-width="2.2" opacity=".28"/><path d="M8 25 Q20 19 32 25" fill="none" stroke="#151412" stroke-width="2.2" opacity=".28"/><text x="20" y="25.5" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-weight="900" font-size="16" fill="#151412">AI</text></svg>
+    <span class="lt"><span class="ln">Drive with AI Coach</span><small class="tg" data-k="tagHdr">UK driving test simulator</small></span>
+  </a>
+  <div class="hr">
+    <nav id="tabs" role="tablist">
+      <button role="tab" data-tab="drive" aria-selected="true" data-k="tabDrive">Drive</button>
+      <button role="tab" data-tab="journey" aria-selected="false" data-k="tabJourney">Journey</button>
+      <button role="tab" data-tab="about" aria-selected="false" data-k="tabAbout">About</button>
+    </nav>
+    <select id="langSel" aria-label="Language"><option value="0">🇬🇧 EN</option><option value="1">🇻🇳 VI</option><option value="2">🇫🇷 FR</option><option value="3">🇩🇪 DE</option></select>
+    <button role="tab" class="gear" data-tab="settings" aria-selected="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+</header>
+
+<main id="panes">
+  <section id="p-drive">
+    <div class="card">
+      <div class="hello"><div class="av" id="avDrive"></div><p class="say" id="helloTxt"></p></div>
+      <h1>Drive with <em>AI Coach</em></h1>
+      <p class="lead" data-k="homeLine">UK driving simulation. Practise driving and pass your practical driving test, even from home.</p>
+      <div class="lab" data-k="modeL">Mode</div>
+      <div class="modes" id="modes">
+        <button data-m="lesson"><b data-k="lesson">Lesson</b><span data-k="lessonD"></span></button>
+        <button data-m="mock"><b data-k="mock">Mock test</b><span data-k="mockD"></span></button>
+        <button data-m="free"><b data-k="free">Free drive</b><span data-k="freeD"></span></button>
+      </div>
+      <button class="go" id="go" data-k="start">Start driving</button>
+      <button class="ghost" id="guideBtn" data-k="guide">Intro guide</button>
+      <p class="keys" data-k="keys"></p>
+      <p class="note" data-k="proto"></p>
+      <a class="fb" id="fbLink" href="#" target="_blank" rel="noopener" data-k="feedback" hidden>Send feedback</a>
+    </div>
+  </section>
+
+  <section id="p-journey" hidden>
+    <div class="jgrid">
+      <aside class="card jsum" id="jsum"></aside>
+      <div class="card"><h2 data-k="journey">Learning journey</h2><ol class="line" id="jm"></ol></div>
+    </div>
+  </section>
+
+  <section id="p-settings" hidden>
+    <div class="sgrid">
+      <div class="card">
+        <h2 data-k="envL">Driving conditions</h2>
+        <div class="lab" data-k="timeL">Time of day</div><div class="seg" data-set="tod"></div>
+        <div class="lab" data-k="weatherL">Weather</div><div class="seg" data-set="wx"></div>
+        <div class="lab" data-k="carL">Car</div><div class="seg" data-set="car"></div>
+      </div>
+      <div class="card">
+        <h2 data-k="tutorL">Coach</h2>
+        <div class="lab" style="margin-top:0" data-k="diffL">Coach strictness</div><div class="seg" data-set="diff"></div>
+        <p class="note" id="diffNote"></p>
+        <div class="lab" data-k="voiceL">Voice</div><div class="seg" data-set="voice"></div>
+        <div class="lab" data-k="rateL">Speech speed</div><input type="range" id="trate" min="0.8" max="1.3" step="0.05" value="1">
+        <h2 style="margin-top:18px" data-k="appL">App</h2>
+        <div class="lab" style="margin-top:0" data-k="themeL">Appearance</div><div class="seg" data-set="theme"></div>
+        <div class="lab" data-k="langL">Language</div><div class="seg" id="langs"></div>
+        <div class="minilinks" style="margin-top:14px"><a href="privacy/" data-nav="privacy" data-k="pvT">Privacy policy</a><a href="about/" data-nav="about" data-k="tabAbout">About</a></div>
+      </div>
+      <div class="card" style="grid-column:1/-1">
+        <h2 data-k="lookL">Coach look</h2>
+        <div class="look">
+          <div class="stage">
+            <div class="av" id="avSet"></div>
+            <p class="say" id="setSay"></p>
+            <button class="ghost" id="hearBtn"></button>
+          </div>
+          <div>
+            <div class="lab" style="margin-top:0" data-k="nameL">Name</div><input type="text" id="tname" maxlength="16" value="Sam">
+            <div class="lab" data-k="skinL">Skin</div><div class="sw" id="swSkin"></div>
+            <div class="lab" data-k="hairL">Hair</div><div class="seg" data-set="hair"></div>
+            <div class="lab" data-k="hairCL">Hair colour</div><div class="sw" id="swHair"></div>
+            <div class="lab" data-k="eyeL">Eyes</div><div class="sw" id="swEye"></div>
+            <div class="lab" data-k="beardL">Facial hair</div><div class="seg" data-set="beard"></div>
+            <div class="lab" data-k="topL">Top</div><div class="sw" id="swTop"></div>
+            <div class="lab" data-k="glassesL">Glasses</div><div class="seg" data-set="glasses"></div>
+          </div>
+        </div>
+      </div>
+      <div style="grid-column:1/-1"><footer class="foot"><nav><a href="about/" data-nav="about" data-k="tabAbout">About</a><a href="privacy/" data-nav="privacy" data-k="tabPrivacy">Privacy</a></nav><span><span data-k="empow">Empowered by</span> <a href="https://ezyhouse.co/" target="_blank" rel="noopener">Ezy House</a> · <span data-k="empow">Empowered by</span> <a href="https://sashanguyen.com/" target="_blank" rel="noopener">Sasha Nguyen</a></span></footer></div>
+    </div>
+  </section>
+
+  <section id="p-about" hidden>
+    <div class="awrap">
+      <div class="hero ahero">
+        <div class="htxt">
+          <h1>Drive with <em>AI Coach</em></h1>
+          <p class="lead" data-k="homeLine">UK driving simulation.</p>
+          <div class="chips"><span>🇬🇧 <b data-k="chipUk">UK roads, left-hand traffic</b></span><span>🧑‍🏫 <b data-k="chipFault">DVSA-style faults</b></span><span>🌍 <b>EN · VI · FR · DE</b></span></div>
+          <button class="go hcta" data-nav-tab="drive" data-k="start">Start driving</button>
+        </div>
+        <div class="bigcoach"><div class="av" id="avAbout"></div><p class="say" data-k="aboutSay">Hi, I'm your coach. I'll be nagging you all the way to your test pass.</p></div>
+      </div>
+      <div class="how">
+        <div class="step"><div class="num">1</div><h3 data-k="how1T">Pick a lesson</h3><p data-k="how1D">Start at Lesson 0 inside the car, then work through junctions, roundabouts and manoeuvres.</p></div>
+        <div class="step"><div class="num">2</div><h3 data-k="how2T">Drive with your coach</h3><p data-k="how2D">Your coach sits beside you, talks you through each skill and complains about every mistake.</p></div>
+        <div class="step"><div class="num">3</div><h3 data-k="how3T">Get your report</h3><p data-k="how3D">See minor and serious faults like a real test, with links to the theory behind each one.</p></div>
+      </div>
+      <div class="card">
+        <h2 data-k="aboutT">About Drive with AI Coach</h2>
+        <p data-k="aboutP1"></p>
+        <p data-k="aboutP2"></p>
+      </div>
+      <div class="card">
+        <h2 data-k="familyL">More apps from our family</h2>
+        <div class="apps">
+          <article class="app me">
+            <header><div class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#e9b824"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#151412" stroke-width="2.2" opacity=".28"/><text x="20" y="25.5" text-anchor="middle" font-family="Be Vietnam Pro,Arial,sans-serif" font-weight="900" font-size="16" fill="#151412">AI</text></svg></div><h3>Drive with AI Coach</h3></header>
+            <p data-k="dcD"></p>
+            <div class="links"><a class="btn pr" id="selfLink" href="https://drive-with-ai-coach.pages.dev/" target="_blank" rel="noopener">🌐 <span data-k="website">Website</span></a><span class="btn off" data-k="here">You're here</span></div>
+          </article>
+          <article class="app">
+            <header><div class="ico" style="background:#f2c230">🚗</div><h3>Driving Theory Full AI</h3></header>
+            <p data-k="dtD"></p>
+            <div class="links"><a class="btn pr" href="https://drivingtheoryai.co.uk/" target="_blank" rel="noopener">🌐 <span data-k="website">Website</span></a><a class="btn" href="https://apps.apple.com/app/driving-theory-uk-2024/id6480314162" target="_blank" rel="noopener"> App Store</a><a class="btn" href="https://play.google.com/store/apps/details?id=com.drivingtheoryai.uk" target="_blank" rel="noopener">▶ Google Play</a></div>
+          </article>
+          <article class="app">
+            <header><div class="ico" style="background:#16352a">🛂</div><h3>World Passport</h3></header>
+            <p data-k="wpD"></p>
+            <div class="links"><a class="btn pr" href="https://learncountry.org/" target="_blank" rel="noopener">🌐 <span data-k="website">Website</span></a><a class="btn" href="https://play.google.com/store/apps/details?id=org.learncountry.app" target="_blank" rel="noopener">▶ Google Play</a></div>
+          </article>
+          <article class="app">
+            <header><div class="ico" style="background:#24408e">🇬🇧</div><h3>Life in the UK</h3></header>
+            <p data-k="luD"></p>
+            <div class="links"><span class="btn off">⏳ <span data-k="soon">Coming soon</span></span></div>
+          </article>
+        </div>
+      </div>
+      <div class="card">
+        <h2 data-k="madeBy">Made by</h2>
+        <div class="made">
+          <a class="person" href="https://ezyhouse.co/" target="_blank" rel="noopener"><span class="ini" style="background:#3a1a8a;color:#fff;border-radius:12px">EZY</span><span><b>Ezy House ↗</b><small data-k="ezyD"></small></span></a>
+          <a class="person" href="https://sashanguyen.com/" target="_blank" rel="noopener"><span class="ini" style="background:#2e6b4a;color:#fff">SN</span><span><b>Sasha Nguyen ↗</b><small data-k="sashaD"></small></span></a>
+        </div>
+        <div class="follow">
+          <div class="lab" data-k="followL">Follow us</div>
+          <div class="links">
+            <a class="btn" href="https://www.facebook.com/ezyhouse.co/" target="_blank" rel="noopener">Facebook · Ezy House</a>
+            <a class="btn" href="https://www.instagram.com/ezyhouse.co" target="_blank" rel="noopener">Instagram · Ezy House</a>
+            <a class="btn" href="https://www.linkedin.com/in/sashaminh/" target="_blank" rel="noopener">LinkedIn · Sasha Nguyen</a>
+            <a class="btn" href="https://ezyhouse.co/" target="_blank" rel="noopener">🌐 ezyhouse.co</a>
+            <a class="btn" href="https://sashanguyen.com/" target="_blank" rel="noopener">🌐 sashanguyen.com</a>
+          </div>
+        </div>
+      </div>
+      <footer class="foot"><nav><a href="about/" data-nav="about" data-k="tabAbout">About</a><a href="privacy/" data-nav="privacy" data-k="tabPrivacy">Privacy</a></nav><span><span data-k="empow">Empowered by</span> <a href="https://ezyhouse.co/" target="_blank" rel="noopener">Ezy House</a> · <span data-k="empow">Empowered by</span> <a href="https://sashanguyen.com/" target="_blank" rel="noopener">Sasha Nguyen</a></span></footer>
+    </div>
+  </section>
+  <section id="p-privacy" hidden>
+    <div class="awrap">
+      <div class="hero small">
+        <svg class="shield" viewBox="0 0 80 90" aria-hidden="true"><path d="M40 4 L74 16 V44 C74 66 58 80 40 86 C22 80 6 66 6 44 V16 Z" fill="#e9b824"/><path d="M40 12 L66 21 V44 C66 61 54 72 40 77 C26 72 14 61 14 44 V21 Z" fill="#1b1a15" opacity=".14"/><path class="tick" d="M25 45 L36 56 L57 33" fill="none" stroke="#14130f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="htxt"><h1 data-k="pvT">Privacy policy</h1><p class="lead" data-k="pvU"></p></div>
+      </div>
+      <div class="card pv">
+        <p data-k="pv1"></p><p data-k="pv2"></p><p data-k="pv3"></p><p data-k="pv4"></p><p data-k="pv5"></p><p data-k="pv6"></p>
+      </div>
+      <footer class="foot"><nav><a href="about/" data-nav="about" data-k="tabAbout">About</a><a href="privacy/" data-nav="privacy" data-k="tabPrivacy">Privacy</a></nav><span><span data-k="empow">Empowered by</span> <a href="https://ezyhouse.co/" target="_blank" rel="noopener">Ezy House</a> · <span data-k="empow">Empowered by</span> <a href="https://sashanguyen.com/" target="_blank" rel="noopener">Sasha Nguyen</a></span></footer>
+    </div>
+  </section>
+</main>
+
+<div id="tour" class="pn" hidden>
+  <button class="back" id="tourBack" data-k="back">Back</button>
+  <h2 data-k="l0">Lesson 0: Inside the car</h2>
+  <p class="note" style="margin-top:0" data-k="tourHint"></p>
+  <div class="seg" data-set="car"></div>
+  <p class="note" id="carCmp"></p>
+  <div class="hs" id="hsList"></div>
+  <div id="hsd"></div>
+</div>
+
+<div id="hud" hidden>
+  <div id="spd" class="pn">
+    <div class="row"><div><b id="mph">0</b><small>mph</small></div><div class="lim">30</div></div>
+    <div class="row ctl2">
+      <button id="bl" class="ind" aria-label="Left indicator (Q)">◀</button>
+      <button id="bm" class="mbtn" data-k="mirror">Mirror</button>
+      <button id="br" class="ind" aria-label="Right indicator (E)">▶</button>
+    </div>
+    <div id="fc" class="fc"><span><i class="dot mi"></i><b id="nmi">0</b> <span data-k="minS">minor</span></span><span><i class="dot se"></i><b id="nse">0</b> <span data-k="serS">serious</span></span></div>
+  </div>
+  <canvas id="mm" width="352" height="352"></canvas>
+  <div id="mirwrap"><canvas id="mir"></canvas></div>
+  <div id="dir" class="pn"></div>
+  <div id="tb">
+    <button id="bp" class="pn" data-k="pause">Pause</button>
+    <button id="bc" class="pn" data-k="cam">Camera</button>
+    <button id="bv" class="pn" aria-pressed="true" data-k="voice">Voice</button>
+  </div>
+  <div id="bub" class="pn"><div class="av" id="avBub"></div><div><small id="bn"></small><p id="bt"></p></div></div>
+  <div id="touch">
+    <div><button data-ctl="left" aria-label="Steer left">◀</button><button data-ctl="right" aria-label="Steer right">▶</button></div>
+    <div><button data-ctl="brake" data-k="brake">Brake</button><button data-ctl="gas" data-k="gas">Gas</button></div>
+  </div>
+</div>
+
+<div id="intro" class="ov" hidden><div class="card"><div class="av" id="avIntro"></div><h2 id="inT"></h2><p id="inB"></p><div class="dots" id="inDots"></div><div class="btns"><button id="inSkip" data-k="skip">Skip</button><button class="pr" id="inNext" data-k="next">Next</button></div></div></div>
+<div id="res" class="ov" hidden><div class="card res" id="resc"></div></div>
+<div id="pause" class="ov" hidden><div class="card"><h2 data-k="paused">Paused</h2><div class="btns"><button class="pr" id="pr" data-k="resume">Resume</button><button id="pm" data-k="menu">Menu</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="tutor-rules.js"></script>
+<script src="coach3d.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

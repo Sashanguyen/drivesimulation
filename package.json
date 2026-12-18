@@ -1,0 +1,6 @@
+{
+  "name": "drive-with-ai-coach",
+  "private": true,
+  "description": "Drive with AI Coach: UK driving test simulator (web prototype)",
+  "scripts": { "build": "node build.js" }
+}
