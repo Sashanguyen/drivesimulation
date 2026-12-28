@@ -4,7 +4,7 @@
 // Each file has its own <title>, description, canonical, hreflang alternates, social tags and JSON-LD,
 // and the page text already filled in for its language so search engines can read it.
 // Run:  node build.js            (set DC.SITE_URL in tutor-rules.js first for absolute URLs + sitemap.xml)
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const SRC = __dirname, OUT = path.join(__dirname, 'dist');
 global.window = {};
 new Function('window', fs.readFileSync(path.join(SRC, 'tutor-rules.js'), 'utf8').replace('window.DC = {};', 'window.DC = {};var DC=window.DC;'))(global.window);
@@ -12,6 +12,8 @@ const DC = global.window.DC, S = DC.S, SITE = (DC.SITE_URL || '').replace(/\/$/,
 const LANGS = ['en', 'vi', 'fr', 'de'], LOCALE = ['en_GB', 'vi_VN', 'fr_FR', 'de_DE'];
 const PAGES = [['home', 'drive', ''], ['journey', 'journey', 'journey/'], ['settings', 'settings', 'settings/'], ['about', 'about', 'about/'], ['privacy', 'privacy', 'privacy/']];
 const tpl = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+// Browsers keep scripts for hours, so each script URL carries a hash of its contents: a new release is picked up at once.
+const ver = f => crypto.createHash('sha256').update(fs.readFileSync(path.join(SRC, f))).digest('hex').slice(0, 10);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const txt = (k, li) => { const v = S[k]; if (!v) return null; return Array.isArray(v[0]) ? v[0][li] : v[li]; };
 
@@ -50,7 +52,7 @@ ${LANGS.filter(l => l !== lang).map((l, i) => `<meta property="og:locale:alterna
   h = h.replace(/(<button role="tab" class="gear" data-tab="settings" aria-selected=")(true|false)/, (m, a) => a + (tab === 'settings'));
   h = h.replace(`<option value="${li}">`, `<option value="${li}" selected>`);
   // asset and link paths
-  for (const f of ['tutor-rules.js', 'coach3d.js', 'app.js']) h = h.replace(`src="${f}"`, `src="${root}${f}"`);
+  for (const f of ['tutor-rules.js', 'coach3d.js', 'app.js']) h = h.replace(`src="${f}"`, `src="${root}${f}?v=${ver(f)}"`);
   h = h.replace('class="logo" id="logo" href="./"', `class="logo" id="logo" href="${root}${lang}/"`);
   h = h.replace(/href="(about|privacy)\/"/g, (m, p) => `href="${root}${lang}/${p}/"`);
   return h;
