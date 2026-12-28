@@ -305,7 +305,7 @@ function resetDrive(){Object.assign(P,{x:-140,z:-102,yaw:-Math.PI/2,v:0,steer:0,
  Object.assign(G,{time:0,stage:G.mode==='free'?-1:0,faults:[],said:{},cool:{},endAt:0,lastFault:-99,praised:true,t2:0,t5:0,entryT:0,slowT:0});updFaults();setDir('')}
 function hideUI(){$('top').hidden=true;$('panes').hidden=true;$('res').hidden=true;$('pause').hidden=true;$('intro').hidden=true;$('tour').hidden=true}
 function startDrive(){resetDrive();if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
- hideUI();$('hud').hidden=false;G.tour=false;hsMark.visible=false;
+ countMe();hideUI();$('hud').hidden=false;G.tour=false;hsMark.visible=false;
  $('fc').hidden=G.mode==='mock';$('bn').textContent=G.mode==='mock'?t('examiner'):(SET.tutor.name||'Sam');
  LOOK.yaw=LOOK.ty=0;LOOK.pitch=LOOK.tp=-0.05;G.running=true;G.paused=false;
  say(G.mode==='lesson'?'moveOff':G.mode==='mock'?'mockHi':'freeHi');resize()}
@@ -343,7 +343,7 @@ $('inSkip').onclick=closeIntro;
 // lesson 0 cockpit tour
 let hsSel=null;const hsMark=new THREE.Mesh(new THREE.RingGeometry(0.035,0.05,32),new THREE.MeshBasicMaterial({color:0xffd23f,depthTest:false,transparent:true,side:THREE.DoubleSide}));hsMark.renderOrder=10;hsMark.visible=false;car.add(hsMark);
 const EYE=new THREE.Vector3(0.38,1.2,0.32);
-function openTour(){setProg('l0');resetDrive();hideUI();$('hud').hidden=true;$('tour').hidden=false;G.tour=true;G.running=false;LOOK.yaw=LOOK.ty=0;LOOK.pitch=LOOK.tp=-0.15;hsSel=null;drawTour()}
+function openTour(){countMe();setProg('l0');resetDrive();hideUI();$('hud').hidden=true;$('tour').hidden=false;G.tour=true;G.running=false;LOOK.yaw=LOOK.ty=0;LOOK.pitch=LOOK.tp=-0.15;hsSel=null;drawTour()}
 function hotList(){return HOT.filter(h=>!h[4]||h[4]===SET.car)}
 function drawTour(){$('carCmp').textContent=t(SET.car==='ev'?'evC':'petrolC');
  $('hsList').innerHTML=hotList().map(h=>`<button data-h="${h[0]}" aria-pressed="${hsSel===h[0]}">${h[2][LI]}</button>`).join('');
@@ -549,7 +549,7 @@ function jClick(e){const b=e.target.closest('button[data-act]');if(!b)return;con
 $('jm').addEventListener('click',jClick);$('jsum').addEventListener('click',jClick);
 function applyLang(){document.documentElement.lang=['en','vi','fr','de'][LI];$('langSel').value=String(LI);$('setSay').textContent='';$('top').querySelector('.gear').setAttribute('aria-label',t('tabSet'));$('top').querySelector('.gear').title=t('tabSet');
  document.querySelectorAll('[data-k]').forEach(e=>{const k=e.dataset.k;if(S[k])e.textContent=t(k)});
- drawJourney();drawSettings();paintAvatars();if(G.dirK)setDir(G.dirK);if(G.tour)drawTour()}
+ drawJourney();drawSettings();paintAvatars();if(G.dirK)setDir(G.dirK);if(G.tour)drawTour();if(G.tab==='about')drawPlayers()}
 function applyMode(){document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===G.mode))}
 // =============== ROUTES + SEO ===============
 // Every page has its own URL per language: /en/, /vi/journey/, /fr/settings/, /de/about/, /en/privacy/ …
@@ -560,7 +560,7 @@ const pageUrl=(tab,li)=>new URL(LCODE[li]+'/'+(SLUG[tab]?SLUG[tab]+'/':'')+(EXPL
 function goUrl(tab,replace){if(location.protocol==='file:')return;try{const u=pageUrl(tab,LI);if(u!==location.href)history[replace?'replaceState':'pushState']({tab},'',u)}catch(e){}}
 function updateSeo(tab){const m=DC.SEO&&DC.SEO[SEOK[tab]];if(!m)return;document.title=m.t[LI];const md=document.querySelector('meta[name=description]');if(md)md.setAttribute('content',m.d[LI])}
 function setTab(tab,noPush){G.tab=tab;document.querySelectorAll('#top [data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
- for(const p of['drive','journey','settings','about','privacy'])$('p-'+p).hidden=p!==tab;$('panes').className=tab==='drive'?'':(tab==='about'||tab==='privacy')?'solid flat':'solid';if(tab==='journey')drawJourney();$('panes').scrollTop=0;
+ for(const p of['drive','journey','settings','about','privacy'])$('p-'+p).hidden=p!==tab;$('panes').className=tab==='drive'?'':(tab==='about'||tab==='privacy')?'solid flat':'solid';if(tab==='journey')drawJourney();if(tab==='about')showPlayers();$('panes').scrollTop=0;
  updateSeo(tab);if(!noPush)goUrl(tab)}
 addEventListener('popstate',e=>{const tb=e.state&&e.state.tab;if(tb&&SLUG[tb]!==undefined){if(G.running||G.tour)showMenu(tb);setTab(tb,true)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nav-tab]');if(b)showMenu(b.dataset.navTab)});
@@ -569,6 +569,26 @@ $('logo').addEventListener('click',e=>{e.preventDefault();showMenu('drive')});
 $('top').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){if(G.running||G.tour)showMenu(b.dataset.tab);else setTab(b.dataset.tab)}});
 $('langSel').addEventListener('change',e=>{LI=+e.target.value;save();applyLang();updateSeo(G.tab);goUrl(G.tab,true)});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.mode=b.dataset.m;applyMode()});
+// =============== PLAYER COUNT (About page banner) ===============
+// Each browser is counted once, the first time it starts a drive or Lesson 0. The banner stays hidden until there is a real number.
+const PLAYER_GOAL=1000; // the banner shows the road to this number, then the plain count
+const PLAYERS_API=new URL('api/players',ROOT).href,PLAYED={n:0,raf:0,wait:false};
+async function countMe(){if(PLAYED.wait)return;PLAYED.wait=true;
+ try{if(localStorage.getItem('dc_counted'))return;
+  let id=localStorage.getItem('dc_player');if(!id){id=crypto.randomUUID();localStorage.setItem('dc_player',id)}
+  const r=await fetch(PLAYERS_API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id})});
+  if(r.ok){localStorage.setItem('dc_counted','1');PLAYED.n=(await r.json()).count}
+ }catch(e){}finally{PLAYED.wait=false}}
+async function showPlayers(){drawPlayers();try{const r=await fetch(PLAYERS_API);if(!r.ok)return;const n=(await r.json()).count;if(n>PLAYED.n){PLAYED.n=n;if(G.tab==='about')drawPlayers()}}catch(e){}}
+function drawPlayers(){const n=PLAYED.n,box=$('played');cancelAnimationFrame(PLAYED.raf);box.hidden=!(n>0);if(box.hidden)return;
+ const fmt=v=>v.toLocaleString(document.documentElement.lang),road=n<PLAYER_GOAL,label=road?t('plGoal').replace('{g}',fmt(PLAYER_GOAL)):t('plMany');$('plBar').hidden=!road;$('plFill').style.width=Math.max(2,n/PLAYER_GOAL*100)+'%';$('plLabel').textContent=label;box.setAttribute('aria-label',`${fmt(n)} ${label}. ${t('plThanks')}`);
+ if(!$('conf').firstChild)drawConfetti();
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('plNum').textContent=fmt(n);return}
+ const t0=performance.now(),tick=now=>{const k=Math.min(1,Math.max(0,(now-t0)/1600));$('plNum').textContent=fmt(Math.round(n*(1-(1-k)**3)));if(k<1)PLAYED.raf=requestAnimationFrame(tick)};tick(t0)}
+function drawConfetti(){const col=['#ff5a4e','#f6c300','#2fbf6f','#2b6fdc','#7a4fd3'],R=Math.random;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ $('conf').innerHTML=Array.from({length:26},(_,i)=>{const w=6+R()*5,d=4+R()*4;return `<i style="left:${(i+R())/26*100}%;width:${w}px;height:${w*1.6}px;background:${col[i%5]};animation-duration:${d}s;animation-delay:${-R()*d}s${still?`;top:${R()*100}%;opacity:.35;transform:rotate(${R()*360}deg)`:''}"></i>`}).join('')+
+  [['🎉',4,12,26],['✨',18,54,18,1],['🚗',84,10,26],['⭐',90,50,18,1],['🎊',76,68,20,1]].map(([c,x,y,s,w],i)=>`<b${w?' class="wide"':''} style="left:${x}%;top:${y}%;font-size:${s}px;animation-delay:${i*.26}s">${c}</b>`).join('')}
 function go(){let seen=false;try{seen=!!localStorage.getItem('dc_intro')}catch(e){}if(seen)startDrive();else{hideUI();showIntro(startDrive)}}
 $('go').onclick=go;$('guideBtn').onclick=()=>showIntro(null);
 $('pr').onclick=()=>setPause(false);$('pm').onclick=()=>showMenu();
@@ -597,6 +617,7 @@ function boot(d){d=d||{};try{const s=JSON.parse(localStorage.getItem('dc_set')||
  try{PORT=Coach3D.Portrait()}catch(e){PORT=null}
  if(DC.FEEDBACK_URL){$('fbLink').href=DC.FEEDBACK_URL;$('fbLink').hidden=false}
  $('bv').setAttribute('aria-pressed',SET.voice);rebuildTutor();applyCar();applyEnv();applyLang();applyMode();setTab(d.tab||PG,true);try{history.replaceState({tab:G.tab},'',location.href)}catch(e){}resize();
+ if(Object.keys(prog()).length)countMe(); // played before the counter existed
  talkUntil=performance.now()+2200;
  if(!window.__noLoop)requestAnimationFrame(loop)}
 window.__dc={P,G,AI,SET,setOpt,openTour,startDrive,frame,setTab,scene,R,say,setProg,prog,showResults,get PORT(){return PORT}};
