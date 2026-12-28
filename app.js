@@ -571,7 +571,7 @@ $('langSel').addEventListener('change',e=>{LI=+e.target.value;save();applyLang()
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.mode=b.dataset.m;applyMode()});
 // =============== PLAYER COUNT (About page banner) ===============
 // Each browser is counted once, the first time it starts a drive or Lesson 0. With no players yet, or no connection, the banner shows an invitation (plInvite) instead of a number.
-const PLAYER_GOAL=1000; // the banner shows the road to this number, then the plain count. plInvite names it too: reword that line once it is reached
+const PLAYER_GOAL=2000; // the banner shows the road to this number, then the plain count. plInvite names it too: reword that line once it is reached
 const PLAYERS_API=new URL('api/players',ROOT).href,PLAYED={n:0,raf:0,wait:false};
 async function countMe(){if(PLAYED.wait)return;PLAYED.wait=true;
  try{if(localStorage.getItem('dc_counted'))return;
