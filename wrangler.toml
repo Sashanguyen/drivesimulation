@@ -1,0 +1,15 @@
+# Cloudflare Pages settings. The PLAYERS database holds the player count shown on the About page.
+name = "drive-with-ai-coach"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-18"
+
+[[d1_databases]]
+binding = "PLAYERS"
+database_name = "drive-with-ai-coach-players"
+database_id = "ac936515-3e4c-42ac-9784-d1b9493b1704"
+
+# Branch previews count into their own database, so testing never changes the live number.
+[[env.preview.d1_databases]]
+binding = "PLAYERS"
+database_name = "drive-with-ai-coach-players-preview"
+database_id = "41721863-afa9-4255-b695-c90c86b4a64a"
