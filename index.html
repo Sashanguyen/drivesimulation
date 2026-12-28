@@ -304,6 +304,7 @@ th{font-size:13px;color:var(--ink)}
 .played .plk{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:#f4d77a}
 .played .pln{font-size:clamp(56px,10vw,80px);font-weight:900;line-height:1.15;color:#ffd34d;font-variant-numeric:tabular-nums;animation:plpulse 2.8s ease-in-out infinite}
 .played .pll{font-size:20px;font-weight:800;line-height:1.3}
+.played .pll.inv{font-size:clamp(26px,5vw,40px);font-weight:900;line-height:1.2;color:#ffd34d;text-wrap:balance;max-width:min(620px,100% - 92px);margin:10px auto}
 .played .plb{max-width:420px;height:12px;margin:14px auto 12px;border-radius:6px;background:rgba(255,255,255,.16)}
 .played .plb i{display:block;height:100%;border-radius:6px;background:#ffd34d}
 .played .plb span{position:absolute;right:-6px;top:-13px;font-size:20px;line-height:1}
@@ -418,12 +419,12 @@ th{font-size:13px;color:var(--ink)}
         </div>
         <div class="bigcoach"><div class="av" id="avAbout"></div><p class="say" data-k="aboutSay">Hi, I'm your coach. I'll be nagging you all the way to your test pass.</p></div>
       </div>
-      <div class="played" id="played" role="img" hidden>
+      <div class="played" id="played" role="img">
         <div class="conf" id="conf"></div>
         <div class="plk"><i>🏆</i> <span data-k="plKicker">Drive with AI Coach so far</span> <i>🏆</i></div>
-        <div class="pln" id="plNum"></div>
-        <div class="pll" id="plLabel"></div>
-        <div class="plb" id="plBar"><i id="plFill"></i><span>🏁</span></div>
+        <div class="pln" id="plNum" hidden></div>
+        <div class="pll inv" id="plLabel" data-k="plInvite">Be one of our first 1,000 learners</div>
+        <div class="plb" id="plBar" hidden><i id="plFill"></i><span>🏁</span></div>
         <div class="plt" data-k="plThanks">Thank you for learning with us. Your coach is still not impressed.</div>
       </div>
       <div class="how">

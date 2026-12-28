@@ -570,8 +570,8 @@ $('top').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]
 $('langSel').addEventListener('change',e=>{LI=+e.target.value;save();applyLang();updateSeo(G.tab);goUrl(G.tab,true)});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;G.mode=b.dataset.m;applyMode()});
 // =============== PLAYER COUNT (About page banner) ===============
-// Each browser is counted once, the first time it starts a drive or Lesson 0. The banner stays hidden until there is a real number.
-const PLAYER_GOAL=1000; // the banner shows the road to this number, then the plain count
+// Each browser is counted once, the first time it starts a drive or Lesson 0. With no players yet, or no connection, the banner shows an invitation (plInvite) instead of a number.
+const PLAYER_GOAL=1000; // the banner shows the road to this number, then the plain count. plInvite names it too: reword that line once it is reached
 const PLAYERS_API=new URL('api/players',ROOT).href,PLAYED={n:0,raf:0,wait:false};
 async function countMe(){if(PLAYED.wait)return;PLAYED.wait=true;
  try{if(localStorage.getItem('dc_counted'))return;
@@ -580,9 +580,9 @@ async function countMe(){if(PLAYED.wait)return;PLAYED.wait=true;
   if(r.ok){localStorage.setItem('dc_counted','1');PLAYED.n=(await r.json()).count}
  }catch(e){}finally{PLAYED.wait=false}}
 async function showPlayers(){drawPlayers();try{const r=await fetch(PLAYERS_API);if(!r.ok)return;const n=(await r.json()).count;if(n>PLAYED.n){PLAYED.n=n;if(G.tab==='about')drawPlayers()}}catch(e){}}
-function drawPlayers(){const n=PLAYED.n,box=$('played');cancelAnimationFrame(PLAYED.raf);box.hidden=!(n>0);if(box.hidden)return;
+function drawPlayers(){const n=PLAYED.n,box=$('played');cancelAnimationFrame(PLAYED.raf);if(!$('conf').firstChild)drawConfetti();
+ $('plNum').hidden=!n;$('plLabel').classList.toggle('inv',!n);if(!n){$('plBar').hidden=true;$('plLabel').textContent=t('plInvite');box.setAttribute('aria-label',`${t('plInvite')}. ${t('plThanks')}`);return}
  const fmt=v=>v.toLocaleString(document.documentElement.lang),road=n<PLAYER_GOAL,label=road?t('plGoal').replace('{g}',fmt(PLAYER_GOAL)):t('plMany');$('plBar').hidden=!road;$('plFill').style.width=Math.max(2,n/PLAYER_GOAL*100)+'%';$('plLabel').textContent=label;box.setAttribute('aria-label',`${fmt(n)} ${label}. ${t('plThanks')}`);
- if(!$('conf').firstChild)drawConfetti();
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){$('plNum').textContent=fmt(n);return}
  const t0=performance.now(),tick=now=>{const k=Math.min(1,Math.max(0,(now-t0)/1600));$('plNum').textContent=fmt(Math.round(n*(1-(1-k)**3)));if(k<1)PLAYED.raf=requestAnimationFrame(tick)};tick(t0)}
 function drawConfetti(){const col=['#ff5a4e','#f6c300','#2fbf6f','#2b6fdc','#7a4fd3'],R=Math.random;
